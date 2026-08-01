@@ -1,58 +1,65 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistem Informasi Manajemen & POS - Warkop Stencu
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Proyek ini merupakan sistem informasi manajemen operasional dan kasir (Point of Sale) digital yang dirancang untuk menggantikan pencatatan transaksi dan inventarisasi manual pada **Warkop Stencu**. 
 
-## About Laravel
+Proyek ini disusun dan dikembangkan sebagai tugas besar untuk memenuhi salah satu syarat kelulusan pada mata kuliah **Manajemen Administrasi dan Basis Data**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 🚀 Latar Belakang & Tujuan
+Berdasarkan hasil analisis wawancara operasional, Warkop Stencu sebelumnya melakukan pencatatan transaksi masuk, pengeluaran harian, serta kontrol stok bahan baku secara manual menggunakan buku bulanan. Hal tersebut menimbulkan beberapa hambatan utama, yaitu:
+*   Risiko selisih harga antara catatan transaksi dengan struk yang diterima pelanggan.
+*   Kesulitan pelacakan data transaksi masa lalu yang rentan hilang atau rusak.
+*   Pembuatan laporan harian dan bulanan yang membutuhkan waktu lama (15-30 menit per hari).
+*   Kesulitan mengontrol ketersediaan bahan baku yang hampir habis.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Sistem ini hadir sebagai solusi digital untuk:**
+1.  Mengotomatiskan perhitungan kasir guna menghindari kesalahan hitung/kembalian.
+2.  Mendukung skema pemesanan fleksibel seperti **"Bayar Belakang" (Pay Later)** dan penambahan menu pada tagihan meja aktif pelanggan sebelum lunas.
+3.  Memantau persediaan bahan baku secara real-time dengan pemberitahuan otomatis **"Stok Menipis"** jika stok di bawah ambang batas minimum.
+4.  Merekam histori masuk/keluar stok barang belanja (Mutasi Stok).
+5.  Menghasilkan laporan laba kotor harian/bulanan serta daftar menu terlaris secara instan dalam 1 detik.
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 🛠️ Spesifikasi Teknologi
+Sistem dibangun menggunakan standardisasi teknologi modern berikut:
+*   **Back-End Core:** Laravel 13 & PHP 8.3+
+*   **Database:** MySQL / MariaDB (Eloquent ORM)
+*   **Front-End Styling:** Bootstrap 5, FontAwesome 6, & Custom Coffee-Themed Premium CSS
+*   **Interactive Components:** DataTables (tabel interaktif, pencarian, & paginasi otomatis)
+*   **Feedback System:** SweetAlert2 (pop-up konfirmasi dan notifikasi interaktif)
+*   **Authentication & Authorization:** Laravel Session Auth dengan Middleware Multi-Role
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## 📂 Struktur Database & Relasi (Basis Data)
+Sistem memiliki 8 entitas tabel utama yang terintegrasi di dalam database MySQL:
+1.  **`users`**: Menyimpan data akun pengguna dengan peran hak akses (*Boss*, *Assistant*, *Cashier*).
+2.  **`kategori_menus`**: Menyimpan pengelompokan menu warkop (misal: *Coffee*, *Non-Coffee*).
+3.  **`menus`**: Menyimpan daftar 68+ menu warkop dengan kode otomatis (*MN0001, MN0002*), harga, foto representatif, dan deskripsi. Relasi *Many-to-One* ke `kategori_menus`.
+4.  **`mejas`**: Menyimpan nomor meja dan status kapasitas (*Kosong, Dipakai, Reservasi*).
+5.  **`bahan_bakus`**: Menyimpan inventarisasi bahan mentah beserta stok minimum penanda peringatan belanja.
+6.  **`mutasi_stoks`** / **`stock_histories`**: Mencatat keluar-masuk stok barang belanja oleh Asisten Boss. Relasi *Many-to-One* ke `bahan_bakus`.
+7.  **`transaksis`**: Mencatat data kepala invoice, total bayar, kasir bertugas, meja, dan metode bayar (*Tunai* / *Transfer*). Relasi *Many-to-One* ke `users`.
+8.  **`detail_transaksis`**: Mencatat detail item belanja per invoice. Relasi *Many-to-One* ke `transaksis` dan `menus`.
 
-## Agentic Development
+---
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## 🔑 Multi-User Roles (Manajemen Hak Akses)
+Sistem membatasi hak akses berdasarkan peran kerja pegawai untuk menjaga keamanan data administrasi warkop:
+*   **Boss (Owner):** Akses penuh ke seluruh sistem, statistik keuangan, perubahan harga menu, manajemen data karyawan, bahan baku, meja, dan cetak laporan bulanan.
+*   **Assistant (Asisten Boss):** Berwenang mengontrol persediaan gudang, mencatat mutasi stok (masuk/keluar), serta memantau ketersediaan meja.
+*   **Cashier (Kasir):** Akses terbatas khusus pada halaman kasir POS (Point of Sale), riwayat transaksi harian kasir, cetak struk belanja pelanggan, dan profil kasir. Kasir dilarang keras mengakses laporan keuangan bulanan maupun mengubah harga dasar menu.
 
-```bash
-composer require laravel/boost --dev
+---
 
-php artisan boost:install
-```
+## 👥 Nama Kelompok / Penyusun
+Proyek ini diselesaikan oleh kelompok mahasiswa berikut:
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+1.  **RAGIL RAFIKY ABIMAYU** - `240180135`
+2.  **M. ADRIAN AZHAR BATU BARA** - `240180130`
+3.  **KHAIRUL AMRI** - `240180095`
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+*Sistem Informasi Manajemen & POS Warkop Stencu - Lisensi Akademik - @ 2026*
